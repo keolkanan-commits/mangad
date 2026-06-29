@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global fallback wildcard block
+    match /{document=**} {
+      allow read, write: if false; // Strict principal of least privilege
+    }
+
+    // 1. SYSTEM SECURITY RULES FOR REFERRAL SETTINGS
+    // Admins have full access. Anyone can read settings to check if referral-gate is ON (enabled).
+    match /settings/referralSystem {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email.matches('keolkanan@gmail.com');
+    }
+
+    // 2. REFERRAL CODES RULESET
+    // Anyone can look up (read) an individual code to validate their signup details.
+    // Daily rotator (Cloud Function/Admin) writes/updates.
+    match /referralCodes/{codeId} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.token.email.matches('keolkanan@gmail.com');
+      allow delete: if false; // Immutable code records for legal accountability audits
+    }
+
+    // 3. AGENT DOCUMENT RULESET
+    // Only logged in admins can view agent lists or modify profiles.
+    match /agents/{agentId} {
+      allow read, write: if request.auth != null && request.auth.token.email.matches('keolkanan@gmail.com');
+    }
+
+    // 4. REGISTRATION AND COMMISSIONS HISTORIC AUDIT LEDGER
+    // Immutable. Read only to authenticated administrator desk. Cloud Function writes transactionally.
+    match /registrations/{registrationId} {
+      allow read: if request.auth != null && request.auth.token.email.matches('keolkanan@gmail.com');
+      allow create: if request.auth != null; // Server transaction writes on client triggers
+      allow update: if request.auth != null && request.auth.token.email.matches('keolkanan@gmail.com');
+      allow delete: if false; // Zero record erasure safety
+    }
+
+    // 5. USER PROFILE EXTENSIONS
+    // Users can read/write their own profile settings. Admin reads all.
+    match /users/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || request.auth.token.email.matches('keolkanan@gmail.com'));
+      allow create: if true; // Public signups
+      allow update: if request.auth != null && (request.auth.uid == userId || request.auth.token.email.matches('keolkanan@gmail.com'));
+      allow delete: if false;
+    }
+  }
+}

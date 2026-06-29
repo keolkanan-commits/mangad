@@ -1,0 +1,6 @@
+{
+  "name": "Mangad ET",
+  "description": "High-performance fleet dispatch console featuring interactive geofenced static radius maps, dynamic Code-3 driver assignments, in-transit status toggles, and secure document upload tracking.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Global Safety Gate: Deny all by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Module 1: KYC & Financial Document Isolation (Code 3 Plate Numbers, Licenses, Bank Receipts)
+    // Only authenticated users can upload. Only authorized 'Admin' users have read authorization.
+    match /verifications/{userId}/{documentId} {
+      // Drivers/Brokers can only upload (create/update) to their own designated folder
+      allow write: if request.auth != null && request.auth.uid == userId;
+      
+      // Zero authorization for general users to look at other users' private verification documents.
+      // Strictly restricted to authorized 'Admin' roles (where request.auth.token.role == 'admin')
+      allow read: if request.auth != null && request.auth.token.role == 'admin';
+    }
+
+    // Module 2: General Freight Order Attachments & Proof-of-Delivery Documents
+    match /loads/{loadId}/{fileName} {
+      // Allows general load-associated document uploads for verified authenticated transit coordinators
+      allow read, write: if request.auth != null;
+    }
+  }
+}

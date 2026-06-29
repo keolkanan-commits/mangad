@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net & Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'admin@mangadet.com' ||
+        request.auth.token.email == 'keolkanan@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) ? 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role : 'none';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // 1. User Profiles Rule Gates
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && (
+        getUserRole() != 'driver' || 
+        userId == request.auth.uid
+      ));
+      
+      allow create: if true; // Public signups (public reads are prevented above, but public signups allowed)
+      
+      allow update: if isAdmin() || (isOwner(userId) 
+        && incoming().uid == userId
+        && incoming().fullName is string 
+        && incoming().fullName.size() <= 100
+        && incoming().role in ['broker', 'driver', 'customer']);
+      
+      allow delete: if isAdmin();
+    }
+
+    // 2. Freight Loads Rule Gates
+    match /loads/{loadId} {
+      allow read: if isAdmin() || (isSignedIn() && (
+        getUserRole() != 'driver' ||
+        resource.data.status == 'available' ||
+        (resource.data.keys().hasAll(['driverId']) && resource.data.driverId == request.auth.uid)
+      ));
+      
+      allow create: if isAdmin() || (isSignedIn()
+        && isValidId(loadId)
+        && incoming().id == loadId
+        && incoming().cargoType is string && incoming().cargoType.size() <= 150
+        && incoming().pickupLoc is string && incoming().pickupLoc.size() <= 200
+        && incoming().deliveryLoc is string && incoming().deliveryLoc.size() <= 200
+        && incoming().price is number && incoming().price >= 50
+        && incoming().status == 'available');
+
+      allow update: if isAdmin() || (isSignedIn()
+        && (
+          // Action 1: Assign to driver (Broker or Driver claiming nearby available load)
+          (resource.data.status == 'available' && incoming().status == 'assigned' && incoming().diff(resource.data).affectedKeys().hasOnly(['status', 'driverId', 'assignedDriverName'])) ||
+          // Action 2: Progress status milestones (At Pickup, In Transit, Delivered) - only by assigned driver
+          (resource.data.status in ['assigned', 'at_pickup', 'in_transit'] && 
+           resource.data.driverId == request.auth.uid &&
+           incoming().diff(resource.data).affectedKeys().hasOnly(['status', 'documentUrl', 'completedAt']))
+        ));
+
+      allow delete: if isAdmin();
+    }
+
+    // 3. Registrations and Commissions
+    match /registrations/{registrationId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 4. Agents Document Rules
+    match /agents/{agentId} {
+      allow read: if isAdmin() || (isSignedIn() && (getUserRole() == 'broker' || agentId == request.auth.uid));
+      allow create, update: if isAdmin() || isOwner(agentId);
+      allow delete: if isAdmin();
+    }
+
+    // 5. Referral Codes
+    match /referralCodes/{codeId} {
+      allow read: if true; // Publicly readable for validation check during signups
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 6. Settings
+    match /settings/{settingId} {
+      allow read: if true; // Public read to check states like fee configurations or registration gating
+      allow write: if isAdmin();
+    }
+
+    // 7. System Audit Logs
+    match /system_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn(); // Allow app actions to log occurrences, e.g. from client log utilities
+      allow update, delete: if isAdmin(); // System logs should generally remain immutable, only admin cleanups permitted
+    }
+
+    match /{path=**}/system_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // 8. Admin Controls
+    match /admin_controls/{controlId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{path=**}/admin_controls/{adminControlId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 9. Chats & Chat Messages
+    match /chats/{chatId} {
+      allow read: if isAdmin() || (isSignedIn() && (request.auth.uid in resource.data.participants));
+
+      allow create: if isAdmin() || (isSignedIn()
+        && isValidId(chatId)
+        && incoming().id == chatId
+        && (request.auth.uid in incoming().participants)
+        && incoming().participants.size() >= 1
+        && incoming().participants.size() <= 10);
+
+      allow update: if isAdmin() || (isSignedIn()
+        && (request.auth.uid in resource.data.participants)
+        && incoming().participants == resource.data.participants);
+
+      allow delete: if isAdmin();
+
+      // Subcollection messages
+      match /messages/{messageId} {
+        allow read: if isAdmin() || (isSignedIn()
+          && (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants));
+
+        allow create: if isAdmin() || (isSignedIn()
+          && (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants)
+          && incoming().id == messageId
+          && incoming().senderId == request.auth.uid
+          && incoming().content is string
+          && incoming().content.size() <= 2000);
+
+        allow update, delete: if isAdmin();
+      }
+    }
+
+  }
+}

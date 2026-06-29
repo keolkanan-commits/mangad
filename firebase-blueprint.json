@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account registration with custom roles, company listings, or Code-3 transit plates",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["broker", "driver", "customer"] },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "companyName": { "type": "string" },
+        "plateNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "fullName", "createdAt"]
+    },
+    "Load": {
+      "title": "Load",
+      "description": "Active cargo freight order needing driver dispatch and transit tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "pickupLoc": { "type": "string" },
+        "deliveryLoc": { "type": "string" },
+        "price": { "type": "number" },
+        "distance": { "type": "number" },
+        "cargoType": { "type": "string" },
+        "weight": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "assigned", "at_pickup", "in_transit", "delivered"] },
+        "brokerId": { "type": "string" },
+        "driverId": { "type": "string" },
+        "assignedDriverName": { "type": "string" },
+        "documentUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "pickupLoc", "deliveryLoc", "price", "distance", "cargoType", "weight", "status", "brokerId", "createdAt"]
+    },
+    "SystemAuditLog": {
+      "title": "SystemAuditLog",
+      "description": "Immutable, write-only record tracker tracking operations, approvals, and status transitions for INSA and regulatory audit compliance",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "details": { "type": "object" }
+      },
+      "required": ["id", "actorId", "actorEmail", "action", "timestamp", "details"]
+    },
+    "AdminControl": {
+      "title": "AdminControl",
+      "description": "Secure master dials, override registers, and system-wide security settings for compliance management",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "settingKey": { "type": "string" },
+        "settingValue": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "settingKey", "settingValue", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Secure direct communication channel between platform participants",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participants": { "type": "array" },
+        "lastMessage": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "participants", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message payload within a secure compliance chat room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "senderName", "senderRole", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles containing name, roles, company settings, or vehicle plates"
+    },
+    "/loads/{loadId}": {
+      "schema": "Load",
+      "description": "Freight listings and current transit tracking logs"
+    },
+    "/system_logs/{logId}": {
+      "schema": "SystemAuditLog",
+      "description": "Un-alterable security logs storing actions, status updates, and KYC approvals"
+    },
+    "/admin_controls/{controlId}": {
+      "schema": "AdminControl",
+      "description": "Central lock systems, API endpoint registers, and override directives managed by the system root"
+    },
+    "/chats/{chatId}": {
+      "schema": "ChatRoom",
+      "description": "Compliance communication workspaces between drivers, brokers, and logistics officers"
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Secure streaming logs for an individual chat dialogue"
+    }
+  }
+}

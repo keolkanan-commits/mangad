@@ -1,0 +1,34 @@
+{
+  "name": "Mangad ET",
+  "short_name": "Mangad ET",
+  "description": "High-performance Ethiopian digital logistics and cargo dispatch marketplace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/src/assets/images/mangad_logo_1781638827226.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/src/assets/images/mangad_logo_1781638827226.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "https://picsum.photos/seed/mangad/192/192",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://picsum.photos/seed/mangad/512/512",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

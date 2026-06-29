@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", sans-serif;
+}
+
+/* Reset baseline typography & scripts compatibility for Ge'ez (Amharic, Tigrinya) and Latin scripts */
+* {
+  font-family: "Inter", "Outfit", system-ui, -apple-system, sans-serif !important;
+  line-height: 1.5 !important; /* enforce crisp line-height to prevent syllabic Ge'ez blocks collisions */
+}
+
+/* Core theme variables definition */
+:root {
+  --bg-main: #FFFFFF;
+  --bg-card: #F8FAFC;
+  --border-main: #E2E8F0;
+  --text-main: #0F172A;
+  --text-muted: #475569;
+  --input-bg: #FFFFFF;
+  --primary-btn-bg: #0F172A;
+  --primary-btn-text: #FFFFFF;
+  --badge-emerald-bg: #E8F5E9;
+  --badge-emerald-text: #2E7D32;
+  --badge-emerald-border: #C8E6C9;
+  --badge-red-bg: #FFEBEE;
+  --badge-red-text: #C62828;
+  --badge-red-border: #FFCDD2;
+}
+
+/* Dual layout specification on theme settings class */
+.light-theme {
+  --bg-main: #FFFFFF;
+  --bg-card: #F8FAFC;
+  --border-main: #E2E8F0;
+  --text-main: #0F172A;
+  --text-muted: #475569;
+  --input-bg: #FFFFFF;
+  --primary-btn-bg: #0F172A;
+  --primary-btn-text: #FFFFFF;
+  --badge-emerald-bg: #E8F5E9;
+  --badge-emerald-text: #2E7D32;
+  --badge-emerald-border: #C8E6C9;
+  --badge-red-bg: #FFEBEE;
+  --badge-red-text: #C62828;
+  --badge-red-border: #FFCDD2;
+}
+
+.dark-theme {
+  --bg-main: #0A0F1C;
+  --bg-card: #0F172A;
+  --border-main: #1E293B;
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --input-bg: #0A0F1C;
+  --primary-btn-bg: #FFD700;
+  --primary-btn-text: #05050A;
+  --badge-emerald-bg: rgba(16, 185, 129, 0.1);
+  --badge-emerald-text: #34D399;
+  --badge-emerald-border: rgba(16, 185, 129, 0.2);
+  --badge-red-bg: rgba(239, 68, 68, 0.1);
+  --badge-red-text: #F87171;
+  --badge-red-border: rgba(239, 68, 68, 0.2);
+}
+
+/* Baseline canvas background rules */
+html, body, #root, #landing-page-root, #auth-root, #application-container {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+/* Uniform dark and light theme containers to feature canvas background scale */
+.dark-theme, .light-theme, .dark-theme #application-container, .light-theme #application-container {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+}
+
+#auth-root {
+  background-color: var(--bg-main) !important;
+}
+
+/* Core grid panels backdrop mappings */
+section, main {
+  background-color: var(--bg-main) !important;
+  border-color: var(--border-main) !important;
+}
+
+/* Cards wrappers and panel divisions */
+.bg-dark-card,
+.bg-slate-950,
+.bg-slate-900 {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-main) !important;
+}
+
+.bg-slate-900-30 {
+  background-color: var(--bg-main) !important;
+  border-color: var(--border-main) !important;
+}
+
+/* Clean up sidebar background to off-white and lines to slate-200 */
+aside, .light-theme aside, .dark-theme aside {
+  background-color: var(--bg-card) !important;
+  border-right: 1px solid var(--border-main) !important;
+  transition: background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+}
+
+aside button:hover {
+  background-color: var(--bg-main) !important;
+}
+
+aside button {
+  color: var(--text-muted) !important;
+}
+
+aside button.bg-slate-800\/50 {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+  border-left-color: var(--primary-btn-bg) !important;
+}
+
+header, .light-theme header, .dark-theme header, #landing-header {
+  background-color: var(--bg-main) !important;
+  border-bottom: 1px solid var(--border-main) !important;
+  transition: background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+}
+
+/* Headings and primary text labels */
+h1, h2, h3, h4, h5, h6, th {
+  color: var(--text-main) !important;
+}
+
+/* Ensure white text is absolutely forced on dark background contexts button overlays */
+.text-white,
+.text-white *,
+button.bg-slate-900,
+button.bg-slate-900 *,
+button.bg-slate-950,
+button.bg-slate-950 *,
+#hero-primary-btn,
+#hero-primary-btn *,
+#submit-auth-btn,
+#submit-auth-btn * {
+  color: #FFFFFF !important;
+}
+
+/* Specific elements inside dashboards that need dark text */
+.bg-slate-900-30 .text-white {
+  color: var(--text-main) !important;
+}
+
+p, .text-slate-400, .text-slate-500, td {
+  color: var(--text-muted) !important;
+}
+
+/* Borders mapping to thin E2E8F0 */
+.border-slate-800,
+.border-slate-700,
+.border-slate-900,
+.border-slate-950 {
+  border-color: var(--border-main) !important;
+}
+
+/* Form element and text inputs */
+input:not([type="checkbox"]):not([type="radio"]),
+select:not(#language-select-dropdown),
+textarea {
+  background-color: var(--input-bg) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-main) !important;
+  border-radius: 0.75rem !important; /* rounded-xl */
+  outline: none !important;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary-btn-bg) !important;
+  box-shadow: 0 0 0 1px var(--primary-btn-bg) !important;
+}
+
+input:disabled {
+  background-color: var(--bg-card) !important;
+  color: var(--text-muted) !important;
+  opacity: 0.6;
+}
+
+/* Primary Action Buttons with solid dark background and crisp text */
+.bg-primary,
+.bg-[#FFD700],
+.bg-amber-500,
+.hover\:bg-amber-600 {
+  background-color: var(--primary-btn-bg) !important;
+  color: var(--primary-btn-text) !important;
+  border-color: var(--primary-btn-bg) !important;
+  border-radius: 0.75rem !important; /* rounded-xl */
+  transition: all 0.2s ease-in-out !important;
+}
+
+.bg-primary:hover,
+.bg-amber-500:hover,
+.bg-\[\#FFD700\]:hover {
+  background-color: var(--primary-btn-bg) !important;
+  opacity: 0.9 !important;
+  color: var(--primary-btn-text) !important;
+}
+
+/* Convert sharp edges to clean modern rounded configurations */
+.rounded-sm,
+.rounded-md,
+.rounded {
+  border-radius: 0.5rem !important; /* rounded-lg (8px) minimum */
+}
+
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl {
+  border-radius: 0.75rem !important; /* rounded-xl (12px) standard */
+}
+
+/* Adapting old specific golden accents to dynamic primary theme color */
+.text-amber-500,
+.text-amber-300,
+.text-\[\#FFD700\] {
+  color: var(--primary-btn-bg) !important;
+}
+
+.border-amber-300,
+.border-\[\#FFD700\] {
+  border-color: var(--primary-btn-bg) !important;
+}
+
+.bg-amber-100 {
+  background-color: var(--bg-card) !important;
+}
+
+/* Badges adaptation */
+.bg-emerald-950, [class*="bg-emerald-950"], [class*="bg-emerald-500\/10"] {
+  background-color: var(--badge-emerald-bg) !important;
+  color: var(--badge-emerald-text) !important;
+  border: 1px solid var(--badge-emerald-border) !important;
+}
+
+.bg-red-950\/20, [class*="bg-red-950"], [class*="bg-red-500\/10"] {
+  background-color: var(--badge-red-bg) !important;
+  color: var(--badge-red-text) !important;
+  border: 1px solid var(--badge-red-border) !important;
+}
+
+/* Tables visual alignments */
+table tr:hover {
+  background-color: var(--bg-card) !important;
+}
+
+table th {
+  color: var(--text-main) !important;
+  font-weight: 750 !important;
+  border-bottom: 2px solid var(--border-main) !important;
+}
+
+/* Connection indicator override */
+#live-connection-indicator {
+  background-color: var(--bg-main) !important;
+  border-color: var(--border-main) !important;
+  color: var(--text-main) !important;
+}
+
+/* Custom interactive animation durations and classes */
+.animate-fadeIn {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scaleUp {
+  animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+

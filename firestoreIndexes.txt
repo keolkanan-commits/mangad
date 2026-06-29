@@ -1,0 +1,52 @@
+================================================================================
+FIRESTORE REQUIRED INDEXES LIST - MANGAD ET REFERRAL GATING
+================================================================================
+
+Ensure the following index arrays and composite rules are provisioned within
+your Google Cloud console to support fast lookup and dashboard real-time performance targets.
+
+--------------------------------------------------------------------------------
+1. COMPOSITE INDEXES
+--------------------------------------------------------------------------------
+
+Index #1:
+Collection ID: registrations
+Fields:
+  - agentId: Ascending
+  - createdAt: Descending
+Query Scope: Collection
+
+Index #2:
+Collection ID: referralCodes
+Fields:
+  - agentId: Ascending
+  - expiresAt: Descending
+Query Scope: Collection
+
+Index #3:
+Collection ID: agents
+Fields:
+  - town: Ascending
+  - codeActive: Ascending
+Query Scope: Collection
+
+Index #4:
+Collection ID: users
+Fields:
+  - referredByAgentId: Ascending
+  - createdAt: Descending
+Query Scope: Collection
+
+--------------------------------------------------------------------------------
+2. SINGLE FIELD INDEX OVERRIDES
+--------------------------------------------------------------------------------
+
+Index #5:
+Collection ID: referralCodes
+Field: isActive
+Setting: Single Field Index Enable (supporting fast status toggling)
+
+Index #6:
+Collection ID: agents
+Field: depositConfirmedToday
+Setting: Single Field Index Enable
